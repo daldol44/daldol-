@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>파트라슈 다낭 3박5일 (호텔추천 포함)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 커스텀 테마: 파트라슈 에디션 */
+        :root {
+            --color-primary: #15803d; /* Green */
+            --color-secondary: #facc15; /* Yellow */
+            --color-accent: #dcfce7; /* Light Green */
+            --color-background: #f8fafc; /* Light Gray */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-background);
+            -webkit-font-smoothing: antialiased;
+        }
+        .header-bg {
+            background-color: var(--color-primary);
+        }
+        .nav-btn.active {
+            background-color: #ca8a04;
+            color: white;
+            border-bottom: 3px solid white;
+        }
+        .timeline-item-header {
+            background-color: var(--color-accent);
+            color: #14532d;
+            transition: background-color 0.5s ease;
+        }
+        .timeline-item.active .timeline-item-header {
+             background-color: #bbf7d0; 
+        }
+        .detail-box {
+            border-left: 4px solid #ca8a04;
+            background-color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 아코디언 애니메이션 */
+        .timeline-details {
+            max-height: 0;
+            overflow: hidden;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            opacity: 0;
+            transition: max-height 1s ease-in-out, opacity 1s ease-in-out, padding 0.5s;
+            background-color: white;
+        }
+        .timeline-item.active .timeline-details {
+            max-height: 2000px;
+            opacity: 1;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        /* TTS 버튼 스타일 */
+        .tts-button {
+            background-color: #22c55e; 
+            color: white;
+            padding: 0.35rem 0.8rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            line-height: 1rem;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .tts-button:active {
+            transform: scale(0.95);
+            background-color: #16a34a; 
+        }
+
+        /* 링크 버튼 스타일 */
+        .map-link-btn {
+            display: flex;
+            width: 100%;
+            height: 3rem;
+            background-color: #fef9c3; 
+            border: 2px solid #eab308; 
+            border-radius: 0.5rem;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #854d0e; 
+            font-weight: 700;
+            font-size: 0.9rem; 
+            transition: all 0.3s;
+        }
+        .map-link-btn:active {
+            background-color: #fde047;
+            transform: scale(0.98);
+        }
+
+        /* Gemini 카드 스타일 */
+        .gemini-card {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+            border: 2px solid #38bdf8;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.2);
+        }
+        .action-btn {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            transition: transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .action-btn:active { transform: scale(0.98); }
+        .btn-copy { background-color: #f59e0b; color: white; }
+        .btn-gemini { background-color: #2563eb; color: white; }
+
+        /* 호텔 카드 스타일 */
+        .hotel-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+        .hotel-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background-color: #e2e8f0;
+        }
+        .hotel-content {
+            padding: 1.25rem;
+        }
+        .hotel-tag {
+            background-color: #dcfce7;
+            color: #15803d;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+        .link-grid {
+            display: grid;
+            grid-cols: 2;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+        .btn-map { background-color: #e0f2fe; color: #0369a1; }
+        .btn-res { background-color: #fce7f3; color: #be185d; }
+        .btn-yt { background-color: #fee2e2; color: #b91c1c; }
+        .btn-blog { background-color: #d1fae5; color: #047857; }
+
+        /* 모달 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background-color: #fff;
+            margin: 20% auto;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Header -->
+    <header class="header-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto p-3 flex flex-col items-center">
+            <h1 class="text-xl font-extrabold flex items-center gap-2">
+                🇻🇳 파트라슈 다낭 3박5일
+            </h1>
+            <div class="text-xs font-medium mt-1 opacity-90">2025.12.18 (목) ~ 12.21 (일)</div>
+        </div>
+        <nav class="bg-green-800 shadow-inner overflow-x-auto">
+            <div class="container mx-auto flex justify-between min-w-[320px] text-sm font-semibold">
+                <button class="nav-btn p-3 flex-1 active" data-tab="timeline">🗺️ 일정</button>
+                <button class="nav-btn p-3 flex-1" data-tab="hotels">🏨 숙소</button>
+                <button class="nav-btn p-3 flex-1" data-tab="ai-assistant">🤖 AI</button>
+                <button class="nav-btn p-3 flex-1" data-tab="summary">💰 준비</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4 max-w-2xl mt-2">
+
+        <!-- 1. 상세 일정 탭 (timeline) -->
+        <section id="timeline" class="tab-content active">
+            <div class="bg-green-50 p-3 rounded-lg mb-4 text-sm text-green-800 border border-green-200 flex items-center gap-2">
+                <span>👇</span>
+                <span>화면을 아래로 내리면 일정이 자동으로 펼쳐집니다!</span>
+            </div>
+            <div id="timeline-container" class="space-y-4">
+                <!-- Javascript will load data here -->
+            </div>
+        </section>
+
+        <!-- 2. 숙소 추천 탭 (hotels) -->
+        <section id="hotels" class="tab-content">
+            <h2 class="text-2xl font-extrabold text-gray-800 mb-2 text-center">🏨 파트라슈 엄선 호텔 3선</h2>
+            <p class="text-center text-sm text-gray-600 mb-6">동선을 고려한 최적의 위치 & 가성비</p>
+            
+            <!-- 호텔 1: 하이안 리버프런트 -->
+            <div class="hotel-card">
+                <!-- 이미지 영역 (플레이스홀더) -->
+                <div class="hotel-img flex items-center justify-center bg-gray-200 text-gray-500 font-bold">
+                    <img src="https://via.placeholder.com/600x350.png?text=Haian+Riverfront+Hotel+View" alt="하이안 리버프런트 뷰" class="w-full h-full object-cover">
+                </div>
+                <div class="hotel-content">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="hotel-tag">시내 중심</span> <span class="hotel-tag bg-blue-100 text-blue-700">한강 뷰</span>
+                            <h3 class="text-xl font-bold text-gray-800">1. 하이안 리버프런트</h3>
+                        </div>
+                        <span class="text-yellow-500 font-bold">⭐ 4.5</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+                        한시장과 핑크성당이 도보 거리! 용다리 야경을 루프탑 수영장에서 바로 볼 수 있는 최고의 위치.
+                    </p>
+                    
+                    <div class="bg-gray-50 p-3 rounded-lg text-sm space-y-1 mb-4">
+                        <p>✅ <strong>특징:</strong> 인피니티 풀, 한시장 도보 5분</p>
+                        <p>⚠️ <strong>주의:</strong> 주말엔 용다리 행사 소음 있을 수 있음</p>
+                    </div>
+
+                    <div class="link-grid">
+                        <a href="https://www.google.com/maps/search/?api=1&query=Haian+Riverfront+Hotel+Da+Nang" target="_blank" class="icon-btn btn-map">📍 지도 보기</a>
+                        <a href="https://www.agoda.com/ko-kr/search?city=16440&text=Haian+Riverfront+Hotel" target="_blank" class="icon-btn btn-res">📅 최저가 예약</a>
+                        <a href="https://www.youtube.com/results?search_query=하이안+리버프런트+호텔+후기" target="_blank" class="icon-btn btn-yt">📺 유튜브 후기</a>
+                        <a href="https://search.naver.com/search.naver?query=하이안+리버프런트+호텔+후기" target="_blank" class="icon-btn btn-blog">📝 블로그 리뷰</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 호텔 2: TMS 호텔 다낭 비치 -->
+            <div class="hotel-card">
+                 <div class="hotel-img flex items-center justify-center bg-gray-200 text-gray-500 font-bold">
+                     <img src="https://via.placeholder.com/600x350.png?text=TMS+Hotel+Da+Nang+Beach" alt="TMS 호텔 다낭 비치" class="w-full h-full object-cover">
+                 </div>
+                <div class="hotel-content">
+                     <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="hotel-tag bg-yellow-100 text-yellow-700">미케비치 앞</span> <span class="hotel-tag bg-purple-100 text-purple-700">5성급</span>
+                            <h3 class="text-xl font-bold text-gray-800">2. TMS 호텔 다낭 비치</h3>
+                        </div>
+                        <span class="text-yellow-500 font-bold">⭐ 4.8</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+                        미케비치 바로 앞 럭셔리 호텔. 2일차 해변 일정과 해산물 식당 이동이 매우 편리함.
+                    </p>
+                    
+                    <div class="bg-gray-50 p-3 rounded-lg text-sm space-y-1 mb-4">
+                        <p>✅ <strong>특징:</strong> 루프탑 수영장 뷰 최강, 넓은 객실</p>
+                        <p>⚠️ <strong>주의:</strong> 엘리베이터가 붐빌 수 있음</p>
+                    </div>
+
+                    <div class="link-grid">
+                        <a href="https://www.google.com/maps/search/?api=1&query=TMS+Hotel+Da+Nang+Beach" target="_blank" class="icon-btn btn-map">📍 지도 보기</a>
+                        <a href="https://www.agoda.com/ko-kr/search?city=16440&text=TMS+Hotel+Da+Nang" target="_blank" class="icon-btn btn-res">📅 최저가 예약</a>
+                        <a href="https://www.youtube.com/results?search_query=TMS+호텔+다낭+후기" target="_blank" class="icon-btn btn-yt">📺 유튜브 후기</a>
+                        <a href="https://search.naver.com/search.naver?query=TMS+호텔+다낭+후기" target="_blank" class="icon-btn btn-blog">📝 블로그 리뷰</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 호텔 3: 살라 다낭 비치 호텔 -->
+            <div class="hotel-card">
+                 <div class="hotel-img flex items-center justify-center bg-gray-200 text-gray-500 font-bold">
+                     <img src="https://via.placeholder.com/600x350.png?text=Sala+Danang+Beach+Hotel" alt="살라 다낭 비치 호텔" class="w-full h-full object-cover">
+                 </div>
+                <div class="hotel-content">
+                     <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="hotel-tag bg-green-100 text-green-700">가성비 갑</span> <span class="hotel-tag">가족 추천</span>
+                            <h3 class="text-xl font-bold text-gray-800">3. 살라 다낭 비치 호텔</h3>
+                        </div>
+                        <span class="text-yellow-500 font-bold">⭐ 4.6</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4 leading-relaxed">
+                        미케비치 도보 거리이면서 가격 대비 룸 컨디션과 수영장이 훌륭해 한국인 인기 1위.
+                    </p>
+                    
+                    <div class="bg-gray-50 p-3 rounded-lg text-sm space-y-1 mb-4">
+                        <p>✅ <strong>특징:</strong> 무료 셔틀(확인 필요), 깨끗한 시설</p>
+                        <p>⚠️ <strong>주의:</strong> 방음이 조금 약할 수 있음</p>
+                    </div>
+
+                    <div class="link-grid">
+                        <a href="https://www.google.com/maps/search/?api=1&query=Sala+Danang+Beach+Hotel" target="_blank" class="icon-btn btn-map">📍 지도 보기</a>
+                        <a href="https://www.agoda.com/ko-kr/search?city=16440&text=Sala+Danang+Beach+Hotel" target="_blank" class="icon-btn btn-res">📅 최저가 예약</a>
+                        <a href="https://www.youtube.com/results?search_query=살라+다낭+비치+호텔+후기" target="_blank" class="icon-btn btn-yt">📺 유튜브 후기</a>
+                        <a href="https://search.naver.com/search.naver?query=살라+다낭+비치+호텔+후기" target="_blank" class="icon-btn btn-blog">📝 블로그 리뷰</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="h-10"></div>
+        </section>
+
+        <!-- 3. AI 비서 탭 (External Gemini) -->
+        <section id="ai-assistant" class="tab-content">
+            <h2 class="text-2xl font-extrabold text-gray-800 mb-6 text-center">
+                🤖 여행 도우미 (Gemini)
+            </h2>
+            
+            <div class="gemini-card mb-6">
+                <h3 class="font-bold text-lg text-blue-900 mb-2">💡 사용 방법</h3>
+                <p class="text-sm text-gray-600 mb-6">
+                    내 여행 일정을 Gemini에게 알려주고<br>
+                    맛집, 날씨, 번역 등을 물어보세요!
+                </p>
+
+                <div class="space-y-3">
+                    <div class="relative">
+                        <div class="absolute -left-3 -top-3 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shadow-md">1</div>
+                        <button onclick="copyItineraryToClipboard()" class="action-btn btn-copy">
+                            📋 일정 복사하기
+                        </button>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="absolute -left-3 -top-3 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shadow-md">2</div>
+                        <button onclick="openGeminiApp()" class="action-btn btn-gemini">
+                            🚀 Gemini 앱 열기
+                        </button>
+                    </div>
+                </div>
+
+                <p class="text-xs text-gray-500 mt-4 bg-white p-2 rounded border">
+                    <strong>Tip:</strong> 앱이 열리면 입력창을 꾹 눌러<br>
+                    <strong>'붙여넣기'</strong> 후 질문하세요!
+                </p>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
+                <h4 class="font-bold text-gray-800 mb-2">🗣️ 추천 질문 예시</h4>
+                <ul class="text-sm text-gray-600 space-y-2 list-disc list-inside">
+                    <li>(붙여넣기 후) 지금 일정 근처 맛집 추천해줘</li>
+                    <li>(붙여넣기 후) 하이안 호텔에서 공항까지 얼마나 걸려?</li>
+                    <li>고수 빼주세요 베트남어로 번역해줘</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 4. 준비/맛집 탭 (summary) -->
+        <section id="summary" class="tab-content space-y-6">
+            <h2 class="text-2xl font-extrabold text-gray-800 mb-4 text-center">📋 핵심 요약 정보</h2>
+            
+            <div class="card-shadow p-5 rounded-xl bg-white border-l-4 border-green-500">
+                <h3 class="text-lg font-bold text-green-800 mb-3">🍜 파트라슈 선정 맛집</h3>
+                <ul class="space-y-2 text-sm text-gray-700">
+                    <li><strong>🍜 쌀국수:</strong> 포코(시내), 포29(선짜), 포박하이(야식)</li>
+                    <li><strong>🦞 해산물:</strong> 베니2, 템하이산 (미케비치)</li>
+                    <li><strong>🥖 반미:</strong> 로 반미 (간식 추천)</li>
+                    <li><strong>☕ 카페:</strong> 콩카페(코코넛), 꼬엉아(감성)</li>
+                </ul>
+            </div>
+
+            <div class="card-shadow p-5 rounded-xl bg-white border-l-4 border-blue-500">
+                <h3 class="text-lg font-bold text-blue-800 mb-3">✈️ 항공편 (3박 5일)</h3>
+                <div class="text-sm space-y-2">
+                    <p>🛫 <strong>출국:</strong> 12/18(목) 인천 → 다낭 (밤 도착)</p>
+                    <p>🛬 <strong>귀국:</strong> 12/21(일) 다낭 → 12/22(월) 아침 인천</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 알림 모달 -->
+    <div id="toastModal" class="modal">
+        <div class="modal-content">
+            <div id="toastIcon" class="text-4xl mb-3">✅</div>
+            <h3 id="toastTitle" class="text-lg font-bold text-gray-800 mb-2">완료!</h3>
+            <p id="toastMessage" class="text-sm text-gray-600 mb-4">내용</p>
+            <button onclick="closeModal('toastModal')" class="bg-green-600 text-white w-full py-2 rounded-lg font-bold">확인</button>
+        </div>
+    </div>
+
+    <!-- TTS 모달 -->
+    <div id="ttsFailModal" class="modal">
+        <div class="modal-content">
+            <div class="text-4xl mb-3">🔊</div>
+            <h3 class="text-lg font-bold text-red-600 mb-2">재생 안내</h3>
+            <p class="text-sm text-gray-700 mb-4">브라우저 보안으로 소리가 막혔습니다.<br>화면을 한번 터치 후 다시 눌러주세요.</p>
+            <button onclick="closeModal('ttsFailModal')" class="bg-gray-800 text-white w-full py-2 rounded-lg font-bold">확인</button>
+        </div>
+    </div>
+
+    <script>
+        // -----------------------------------------------------
+        // 데이터 정의
+        // -----------------------------------------------------
+        const dayMap = ["(일)", "(월)", "(화)", "(수)", "(목)", "(금)", "(토)"];
+        function getDateString(day) {
+            const date = new Date(2025, 11, day); 
+            const dayIndex = date.getDay();
+            return `12/${day} ${dayMap[dayIndex]}`;
+        }
+
+        const timelineData = [
+            { day: 1, date: getDateString(18), time: "21:00 ~", activity: "✈️ 다낭 공항 도착 & 호텔 이동", location: "다낭 공항 -> 호텔", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Da+Nang+International+Airport", 
+                points: ["짐 찾고 그랩/픽업 차량 탑승", "환전은 공항에서 최소한만"], 
+                phrases: [{kr: "예약한 기사님 어디 계세요?", vi: "Tài xế đã đặt trước ở đâu?"}], cautions: "그랩 사기 주의 (어플 확인)" },
+
+            { day: 2, date: getDateString(19), time: "09:00", activity: "🏨 조식 & 외출 준비", location: "호텔", points: ["편한 신발, 선글라스 챙기기"], phrases: [], cautions: "" },
+            { day: 2, date: getDateString(19), time: "11:00", activity: "💒 핑크 성당", location: "Da Nang Cathedral", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Da+Nang+Cathedral", points: ["다낭 인증샷 필수 코스"], phrases: [], cautions: "미사 시간엔 입장 불가" },
+            { day: 2, date: getDateString(19), time: "12:00", activity: "🍜 점심: 쌀국수 맛집", location: "포코(Pho Co) 또는 포박하이", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Pho+Co+Da+Nang", points: ["진한 국물 맛보기"], 
+                phrases: [{kr: "고수 빼주세요.", vi: "Đừng cho rau mùi."}, {kr: "쌀국수 4개요.", vi: "Cho 4 tô phở."}], cautions: "" },
+            { day: 2, date: getDateString(19), time: "13:00", activity: "🛍️ 한시장 쇼핑", location: "Han Market", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Han+Market+Da+Nang", points: ["아오자이, 라탄백, 망고젤리", "2층에서 옷 맞춤"], 
+                phrases: [{kr: "너무 비싸요 깎아줘요.", vi: "Mắc quá, bớt đi."}, {kr: "얼마예요?", vi: "Bao nhiêu tiền?"}], cautions: "소매치기 주의! 흥정 필수!" },
+            { day: 2, date: getDateString(19), time: "15:00", activity: "☕ 콩카페 코코넛커피", location: "Cong Caphe", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Cong+Caphe+Han+Market", points: ["달달하고 시원한 코코넛 스무디"], phrases: [], cautions: "대기 있을 수 있음" },
+            { day: 2, date: getDateString(19), time: "16:00", activity: "🏖️ 미케비치 & 꼬엉아 카페", location: "My Khe Beach", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Cua+Ngo+Cafe+Da+Nang", points: ["해변 산책하고 감성 카페 휴식"], phrases: [], cautions: "" },
+            { day: 2, date: getDateString(19), time: "18:00", activity: "🦞 저녁: 해산물 파티", location: "베니2 또는 템하이산", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Hai+San+Be+Nhi+2", points: ["수조에서 직접 고르기"], 
+                phrases: [{kr: "반은 갈릭, 반은 칠리요.", vi: "Một nửa tỏi, một nửa ớt."}], cautions: "무게 잴 때 눈으로 확인!" },
+            { day: 2, date: getDateString(19), time: "21:00", activity: "🌉 용다리 야경", location: "Dragon Bridge", points: ["한강 야경 보며 산책"], phrases: [], cautions: "주말 9시 불쇼 여부 확인" },
+
+            { day: 3, date: getDateString(20), time: "09:00", activity: "🚐 바나힐 이동", location: "호텔 -> 바나힐", points: ["그랩/렌트카 40분 소요"], phrases: [{kr: "바나힐 주차장 가주세요.", vi: "Đến bãi xe Bà Nà Hills."}], cautions: "" },
+            { day: 3, date: getDateString(20), time: "10:00", activity: "🏰 바나힐 투어 (종일)", location: "Sun World Ba Na Hills", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Ba+Na+Hills", points: ["골든 브릿지(손) 인생샷", "케이블카, 놀이기구", "겉옷 챙기기 (추움)"], phrases: [], cautions: "산 위는 기온이 낮음" },
+            { day: 3, date: getDateString(20), time: "17:00", activity: "🙏 영흥사 해수관음상", location: "Linh Ung Pagoda", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Linh+Ung+Pagoda+Son+Tra", points: ["돌아오는 길에 들리기", "엄청 큰 불상"], phrases: [], cautions: "원숭이 소지품 주의" },
+            { day: 3, date: getDateString(20), time: "19:00", activity: "🍽️ 저녁: 씀모이 가든", location: "Summoi Garden", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Summoi+Garden+Da+Nang", points: ["깔끔한 베트남 가정식"], phrases: [{kr: "반쎄오 하나요.", vi: "Cho một Bánh Xèo."}], cautions: "" },
+            { day: 3, date: getDateString(20), time: "21:00", activity: "🌙 선짜 야시장", location: "Son Tra Night Market", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Son+Tra+Night+Market", points: ["랍스터 구이, 과일", "용다리 머리 근처"], phrases: [{kr: "포장 돼요?", vi: "Có mang về không?"}], cautions: "" },
+
+            { day: 4, date: getDateString(21), time: "10:00", activity: "⛰️ 오행산 (마블 마운틴)", location: "Marble Mountains", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Marble+Mountains+Da+Nang", points: ["엘리베이터 타고 동굴 구경"], phrases: [{kr: "엘리베이터 표요.", vi: "Vé thang máy."}], cautions: "미끄러움 주의" },
+            { day: 4, date: getDateString(21), time: "12:00", activity: "🥥 바구니배 체험", location: "Coconut Village", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Cam+Thanh+Coconut+Village", points: ["호이안 가는 길", "트로트와 춤판"], 
+                phrases: [{kr: "살살 돌려주세요.", vi: "Quay nhẹ thôi."}], cautions: "팁 1-2달러 준비" },
+            { day: 4, date: getDateString(21), time: "15:00", activity: "🏮 호이안 올드타운", location: "Hoi An Ancient Town", 
+                mapLink: "https://www.google.com/maps/search/?api=1&query=Hoi+An+Ancient+Town", points: ["노란 벽 배경 사진", "로 반미 간식"], phrases: [{kr: "화장실 어디예요?", vi: "Nhà vệ sinh ở đâu?"}], cautions: "통합 입장권 구매" },
+            { day: 4, date: getDateString(21), time: "18:00", activity: "🍽️ 호이안 저녁식사", location: "모닝글로리 등", points: ["화이트로즈, 완탄 먹기"], phrases: [], cautions: "" },
+            { day: 4, date: getDateString(21), time: "20:00", activity: "🕯️ 소원배 & 야시장", location: "Hoai River", points: ["소원초 띄우기", "기념품 막판 쇼핑"], phrases: [{kr: "소원초 포함이죠?", vi: "Có bao gồm đèn không?"}], cautions: "배 가격 흥정 필수" },
+            { day: 4, date: getDateString(21), time: "22:00", activity: "🚐 공항 이동 & 출국", location: "다낭 공항", points: ["여권 준비", "잔돈 털기"], phrases: [{kr: "국제선 청사요.", vi: "Ga Quốc tế."}], cautions: "늦지 않게 출발!" }
+        ];
+
+        // -----------------------------------------------------
+        // 유틸리티 함수
+        // -----------------------------------------------------
+        function openModal(id) { document.getElementById(id).style.display = 'block'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        
+        function showToast(title, msg) {
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMessage').innerText = msg;
+            openModal('toastModal');
+            setTimeout(() => closeModal('toastModal'), 3000);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+            document.getElementById(tabId).style.display = 'block';
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+            window.scrollTo(0, 0); // 탭 전환 시 상단 이동
+        }
+
+        // TTS 기능 (보안 정책 대응)
+        function speakVietnameseLink(text) {
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=vi&client=tw-ob`;
+            const audio = new Audio(url);
+            audio.play().catch(() => openModal('ttsFailModal'));
+        }
+
+        // -----------------------------------------------------
+        // Gemini 연동 기능
+        // -----------------------------------------------------
+        function getItineraryText() {
+            let text = " [다낭 3박5일 여행 일정]\n";
+            timelineData.forEach(item => {
+                text += `\n📅 ${item.date} ${item.time}\n장소: ${item.location}\n활동: ${item.activity}\n팁: ${item.points.join(', ')}\n`;
+            });
+            text += "\n[요청] 위 일정을 참고해서 답변해줘.";
+            return text;
+        }
+
+        function copyItineraryToClipboard() {
+            const text = getItineraryText();
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast("복사 완료! 📋", "일정이 클립보드에 복사되었습니다.\n이제 Gemini 앱을 열고 붙여넣으세요.");
+                }).catch(err => {
+                    fallbackCopyTextToClipboard(text);
+                });
+            } else {
+                fallbackCopyTextToClipboard(text);
+            }
+        }
+
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";  // avoid scrolling to bottom
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("복사 완료! 📋", "일정이 복사되었습니다.\nGemini 앱에 붙여넣으세요.");
+            } catch (err) {
+                showToast("복사 실패", "직접 텍스트를 선택해서 복사해주세요.");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function openGeminiApp() {
+            // 안드로이드/아이폰 공통 웹 링크 (앱 설치시 앱으로 연결 유도)
+            window.location.href = "https://gemini.google.com/app";
+        }
+
+        // -----------------------------------------------------
+        // 초기화 및 렌더링 (Intersection Observer 적용)
+        // -----------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('timeline-container');
+            let currentDay = 0;
+
+            // 타임라인 아이템 생성
+            timelineData.forEach((item, index) => {
+                if (item.day !== currentDay) {
+                    currentDay = item.day;
+                    const header = document.createElement('div');
+                    header.className = 'mt-8 mb-3 p-3 bg-yellow-100 rounded-lg border-l-4 border-yellow-500 font-bold text-gray-800 text-lg shadow-sm flex justify-between items-center';
+                    header.innerHTML = `<span>📅 Day ${item.day}</span> <span class="text-sm font-normal text-gray-600">${item.date}</span>`;
+                    container.appendChild(header);
+                }
+
+                const phrasesHtml = item.phrases.map(p => `
+                    <li class="flex justify-between items-center bg-green-50 p-3 rounded-lg border border-green-100 mb-2">
+                        <div>
+                            <p class="font-bold text-green-800 text-base mb-1">${p.vi}</p>
+                            <p class="text-xs text-gray-500">${p.kr}</p>
+                        </div>
+                        <button onclick="speakVietnameseLink('${p.vi.replace(/'/g, "\\'")}')" class="tts-button flex-shrink-0">
+                            🔊
+                        </button>
+                    </li>
+                `).join('');
+
+                const pointsHtml = item.points.map(pt => `<li class="text-sm text-gray-700 flex items-start gap-2"><span class="text-yellow-500 mt-0.5">●</span>${pt}</li>`).join('');
+
+                const div = document.createElement('div');
+                div.className = `timeline-item card-shadow rounded-xl overflow-hidden mb-4 border border-gray-100 bg-white transition-all duration-300`;
+                div.innerHTML = `
+                    <div class="timeline-item-header p-4 flex justify-between items-start">
+                        <div class="flex-1">
+                            <span class="inline-block bg-white text-gray-600 text-xs font-bold px-2 py-0.5 rounded border border-gray-200 mb-1">${item.time}</span>
+                            <h3 class="text-lg font-bold text-gray-900 leading-tight">${item.activity}</h3>
+                            <p class="text-xs text-green-700 font-medium mt-1">${item.location}</p>
+                        </div>
+                    </div>
+                    <div class="timeline-details border-t border-gray-100">
+                        <div class="space-y-4">
+                            ${item.mapLink ? `<a href="${item.mapLink}" target="_blank" class="map-link-btn">📍 지도 보기</a>` : ''}
+                            
+                            <div class="detail-box">
+                                <h5 class="font-bold text-yellow-700 text-sm mb-2">💡 꿀팁 & 체크</h5>
+                                <ul class="space-y-2">${pointsHtml}</ul>
+                            </div>
+                            
+                            ${phrasesHtml ? `
+                            <div class="mt-2">
+                                <h5 class="font-bold text-green-700 text-sm mb-2 ml-1">🗣️ 현지어 (터치)</h5>
+                                <ul>${phrasesHtml}</ul>
+                            </div>` : ''}
+
+                            ${item.cautions ? `
+                            <div class="p-3 bg-red-50 text-red-700 text-sm rounded-lg font-medium border border-red-200 flex items-start gap-2">
+                                <span>⚠️</span>
+                                <span>${item.cautions}</span>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            // 1. Intersection Observer: 스크롤 시 자동 확장
+            // Threshold 0.15: 요소가 15% 정도 보이면 활성화
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        // 한번 열리면 계속 열려있도록 관찰 중단 (선택사항, 여기선 유지)
+                        observer.unobserve(entry.target); 
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                observer.observe(item);
+            });
+
+            // 탭 버튼 초기화
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => switchTab(e.target.dataset.tab));
+            });
+        });
+    </script>
+</body>
+</html>
